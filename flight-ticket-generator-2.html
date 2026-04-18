@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkyForge — Boarding Pass Studio</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0a1628;--sky:#1a6bcc;--sky2:#2a85f5;
+  --gold:#f0a500;--gold2:#ffc233;--mint:#00c9a7;
+  --muted:#8892a4;--border:rgba(255,255,255,0.08);--card:#111c30;--input:#0d1a2e;
+  --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;--display:'Bebas Neue',sans-serif;
+}
+body{font-family:var(--font);background:var(--navy);color:#fff;min-height:100vh;
+  background-image:radial-gradient(ellipse 80% 50% at 20% -10%,rgba(26,107,204,.2) 0%,transparent 60%),
+  radial-gradient(ellipse 60% 40% at 80% 110%,rgba(0,201,167,.1) 0%,transparent 60%);}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 36px;
+  border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;
+  background:rgba(10,22,40,.88);backdrop-filter:blur(12px);}
+.logo{font-family:var(--display);font-size:26px;letter-spacing:2px}.logo span{color:var(--gold)}
+.logo-sub{font-size:9px;color:var(--muted);letter-spacing:3px;font-family:var(--mono)}
+.badge{background:rgba(26,107,204,.18);border:1px solid rgba(26,107,204,.4);color:#5aabff;
+  font-size:10px;padding:4px 12px;border-radius:20px;letter-spacing:1px;font-family:var(--mono)}
+.layout{display:grid;grid-template-columns:380px 1fr;gap:28px;padding:28px 36px;max-width:1380px;margin:0 auto}
+@media(max-width:980px){.layout{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px;
+  height:fit-content;position:sticky;top:72px;max-height:calc(100vh - 90px);overflow-y:auto}
+.panel::-webkit-scrollbar{width:4px}
+.panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4px}
+.ptitle{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-family:var(--mono);margin-bottom:18px}
+.slabel{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--sky2);font-family:var(--mono);margin:16px 0 8px}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+.field input,.field select{width:100%;background:var(--input);border:1px solid rgba(255,255,255,.09);
+  border-radius:7px;color:#fff;font-family:var(--font);font-size:13px;padding:8px 11px;outline:none;transition:border-color .2s}
+.field input:focus,.field select:focus{border-color:var(--sky2)}
+.field select option{background:#0f1f38}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.al-tabs{display:flex;gap:6px;margin-bottom:10px}
+.al-tab{flex:1;padding:7px;border-radius:7px;border:1px solid rgba(255,255,255,.1);
+  background:transparent;color:var(--muted);font-family:var(--mono);font-size:10px;cursor:pointer;text-align:center;transition:all .2s;letter-spacing:1px}
+.al-tab.active{background:rgba(26,107,204,.2);border-color:var(--sky2);color:#fff}
+.al-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.al-btn{background:var(--input);border:1px solid rgba(255,255,255,.08);border-radius:8px;
+  padding:8px 4px 6px;cursor:pointer;text-align:center;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:3px}
+.al-btn:hover{border-color:var(--sky2)}.al-btn.active{border-color:var(--sky2);background:rgba(26,107,204,.15)}
+.al-btn svg{width:48px;height:30px;display:block}
+.al-code{font-size:9px;font-family:var(--mono);color:var(--muted);letter-spacing:.5px}
+.al-btn.active .al-code{color:#fff}
+.cpick{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:6px}
+.cdot{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .2s}
+.cdot.active{border-color:#fff;transform:scale(1.15)}
+.bw-row{display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer}
+.bw-row input{display:none}
+.bw-track{width:36px;height:20px;background:rgba(255,255,255,.1);border-radius:10px;position:relative;transition:.2s;border:1px solid rgba(255,255,255,.15)}
+.bw-track::after{content:'';position:absolute;width:14px;height:14px;background:#555;border-radius:50%;top:2px;left:2px;transition:.2s}
+.bw-row input:checked~.bw-track{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.4)}
+.bw-row input:checked~.bw-track::after{left:18px;background:#fff}
+.bw-lbl{font-size:11px;color:var(--muted)}
+.btn-gen{width:100%;background:linear-gradient(135deg,var(--sky),var(--sky2));border:none;
+  border-radius:9px;color:#fff;font-family:var(--font);font-size:14px;font-weight:600;
+  padding:12px;cursor:pointer;margin-top:16px;transition:opacity .2s,transform .1s}
+.btn-gen:hover{opacity:.9}.btn-gen:active{transform:scale(.98)}
+.dl-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.btn-dl{border:none;border-radius:9px;font-family:var(--font);font-size:13px;font-weight:700;
+  padding:11px;cursor:pointer;transition:opacity .2s,transform .1s}
+.btn-dl:hover{opacity:.88}.btn-dl:active{transform:scale(.98)}
+.btn-svg{background:linear-gradient(135deg,#2a85f5,#1a6bcc);color:#fff}
+.btn-pdf{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy)}
+.preview-area{display:flex;flex-direction:column;align-items:center;gap:16px}
+.preview-lbl{font-size:10px;letter-spacing:3px;color:var(--muted);font-family:var(--mono);text-transform:uppercase;align-self:flex-start}
+.ticket-wrap{width:100%;max-width:720px;filter:drop-shadow(0 20px 60px rgba(0,0,0,.55))}
+#ticket{font-family:var(--font);border-radius:18px;overflow:hidden;width:100%;position:relative}
+.tkt-top{padding:22px 26px 18px;position:relative;overflow:hidden}
+.tkt-top::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.04)}
+.tkt-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;position:relative;z-index:1}
+.al-logo-box{width:50px;height:34px;background:rgba(255,255,255,.12);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(255,255,255,.15);flex-shrink:0}
+.al-logo-box svg{width:44px;height:30px}
+.tkt-alinfo{margin-left:10px}
+.tkt-alname{font-size:16px;font-weight:700;color:rgba(255,255,255,.95)}
+.tkt-alsub{font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.4);margin-top:1px}
+.tkt-hdr-l{display:flex;align-items:center}
+.tkt-badge{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;
+  padding:4px 12px;font-size:10px;font-family:var(--mono);letter-spacing:1px;color:rgba(255,255,255,.8)}
+.tkt-route{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;position:relative;z-index:1}
+.tkt-city{text-align:center}
+.tkt-iata{font-family:var(--display);font-size:52px;line-height:1;letter-spacing:2px}
+.tkt-cname{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px}
+.tkt-path{flex:1;display:flex;flex-direction:column;align-items:center;padding:0 14px;gap:3px}
+.tkt-dur{font-size:10px;color:rgba(255,255,255,.42);font-family:var(--mono)}
+.tkt-ln{width:100%;display:flex;align-items:center;gap:3px}
+.tkt-bar{flex:1;height:1px;background:rgba(255,255,255,.26)}
+.tkt-pico{font-size:16px;transform:rotate(90deg)}
+.tkt-stopstr{font-size:9px;color:rgba(255,255,255,.32);font-family:var(--mono)}
+.tkt-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;position:relative;z-index:1}
+.tkt-ml{font-size:9px;color:rgba(255,255,255,.38);text-transform:uppercase;letter-spacing:1.2px;font-family:var(--mono);margin-bottom:3px}
+.tkt-mv{font-size:13px;font-weight:600;color:rgba(255,255,255,.93)}
+.tkt-tear{display:flex;align-items:center}
+.tkt-circ{width:20px;height:20px;border-radius:50%;flex-shrink:0;margin:-10px;z-index:1}
+.tkt-dash{flex:1;border-top:1.5px dashed rgba(255,255,255,.14);margin:10px 8px}
+.tkt-bot{padding:16px 26px 20px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.tkt-pname{font-size:18px;font-weight:700;letter-spacing:.3px;margin-bottom:9px}
+.tkt-drow{display:flex;gap:20px;flex-wrap:wrap}
+.tkt-di .dl{font-size:9px;color:rgba(255,255,255,.36);text-transform:uppercase;letter-spacing:1px;font-family:var(--mono)}
+.tkt-di .dv{font-size:13px;font-weight:500;margin-top:2px;color:rgba(255,255,255,.9)}
+.tkt-qra{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0}
+.bc-row{display:flex;gap:1.5px;align-items:flex-end;height:42px}
+.bc-bar{background:rgba(255,255,255,.62);border-radius:1px}
+.qr-box{width:70px;height:70px;background:white;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.qr-inner{width:60px;height:60px;display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+.qr-cell{border-radius:1px}
+.bc-text{font-family:var(--mono);font-size:8px;color:rgba(255,255,255,.3);letter-spacing:1.2px}
+
+/* AIRLINE THEMES */
+.th-indigo .tkt-top{background:linear-gradient(135deg,#1a2f5a,#283fa0 60%,#4154bc)}
+.th-indigo .tkt-bot,.th-indigo .tkt-tear{background:rgba(18,28,75,.72)}
+.th-indigo .tkt-circ{background:rgba(18,28,75,.72)}
+.th-airindia .tkt-top{background:linear-gradient(135deg,#5a0000,#b71c1c 60%,#c62828)}
+.th-airindia .tkt-bot,.th-airindia .tkt-tear{background:rgba(40,0,0,.78)}
+.th-airindia .tkt-circ{background:rgba(40,0,0,.78)}
+.th-spicejet .tkt-top{background:linear-gradient(135deg,#6b1400,#d84315 55%,#f4511e)}
+.th-spicejet .tkt-bot,.th-spicejet .tkt-tear{background:rgba(50,12,0,.76)}
+.th-spicejet .tkt-circ{background:rgba(50,12,0,.76)}
+.th-akasa .tkt-top{background:linear-gradient(135deg,#140030,#6a1aab 60%,#8b2be2)}
+.th-akasa .tkt-bot,.th-akasa .tkt-tear{background:rgba(16,0,40,.78)}
+.th-akasa .tkt-circ{background:rgba(16,0,40,.78)}
+.th-airindiaexpress .tkt-top{background:linear-gradient(135deg,#002560,#003a8c 50%,#c0392b)}
+.th-airindiaexpress .tkt-bot,.th-airindiaexpress .tkt-tear{background:rgba(0,15,50,.78)}
+.th-airindiaexpress .tkt-circ{background:rgba(0,15,50,.78)}
+.th-starair .tkt-top{background:linear-gradient(135deg,#001535,#002d6e 60%,#003fa0)}
+.th-starair .tkt-bot,.th-starair .tkt-tear{background:rgba(0,8,32,.78)}
+.th-starair .tkt-circ{background:rgba(0,8,32,.78)}
+.th-american .tkt-top{background:linear-gradient(135deg,#0a1635,#163870 60%,#1e50a0)}
+.th-american .tkt-bot,.th-american .tkt-tear{background:rgba(8,14,50,.72)}
+.th-american .tkt-circ{background:rgba(8,14,50,.72)}
+.th-emirates .tkt-top{background:linear-gradient(135deg,#160000,#8b0000 55%,#c0392b)}
+.th-emirates .tkt-bot,.th-emirates .tkt-tear{background:rgba(16,0,0,.82)}
+.th-emirates .tkt-circ{background:rgba(16,0,0,.82)}
+.th-british .tkt-top{background:linear-gradient(135deg,#00092a,#00247d 50%,#cf142b)}
+.th-british .tkt-bot,.th-british .tkt-tear{background:rgba(0,4,28,.82)}
+.th-british .tkt-circ{background:rgba(0,4,28,.82)}
+.th-singapore .tkt-top{background:linear-gradient(135deg,#160014,#5c0040 55%,#9c0065)}
+.th-singapore .tkt-bot,.th-singapore .tkt-tear{background:rgba(18,0,16,.82)}
+.th-singapore .tkt-circ{background:rgba(18,0,16,.82)}
+.th-lufthansa .tkt-top{background:linear-gradient(135deg,#000a26,#04144a 60%,#061d7a)}
+.th-lufthansa .tkt-bot,.th-lufthansa .tkt-tear{background:rgba(0,6,22,.82)}
+.th-lufthansa .tkt-circ{background:rgba(0,6,22,.82)}
+.th-qatar .tkt-top{background:linear-gradient(135deg,#320020,#5c0038 55%,#8b1a55)}
+.th-qatar .tkt-bot,.th-qatar .tkt-tear{background:rgba(28,0,18,.82)}
+.th-qatar .tkt-circ{background:rgba(28,0,18,.82)}
+/* extra override themes */
+.th-ocean .tkt-top{background:linear-gradient(135deg,#0f2040,#1a4a8a)}
+.th-ocean .tkt-bot,.th-ocean .tkt-tear{background:rgba(8,16,50,.75)}
+.th-ocean .tkt-circ{background:rgba(8,16,50,.75)}
+.th-sunset .tkt-top{background:linear-gradient(135deg,#2d1b4e,#c0392b)}
+.th-sunset .tkt-bot,.th-sunset .tkt-tear{background:rgba(35,8,24,.78)}
+.th-sunset .tkt-circ{background:rgba(35,8,24,.78)}
+.th-midnight .tkt-top{background:linear-gradient(135deg,#0a0a1a,#1a1a3e)}
+.th-midnight .tkt-bot,.th-midnight .tkt-tear{background:rgba(4,4,18,.88)}
+.th-midnight .tkt-circ{background:rgba(4,4,18,.88)}
+.th-forest .tkt-top{background:linear-gradient(135deg,#0d2b1f,#1a5c3a)}
+.th-forest .tkt-bot,.th-forest .tkt-tear{background:rgba(4,18,10,.82)}
+.th-forest .tkt-circ{background:rgba(4,18,10,.82)}
+.th-gold .tkt-top{background:linear-gradient(135deg,#2a1800,#c07a00)}
+.th-gold .tkt-bot,.th-gold .tkt-tear{background:rgba(20,10,0,.82)}
+.th-gold .tkt-circ{background:rgba(20,10,0,.82)}
+.th-rose .tkt-top{background:linear-gradient(135deg,#2d0a1a,#b02060)}
+.th-rose .tkt-bot,.th-rose .tkt-tear{background:rgba(24,4,14,.82)}
+.th-rose .tkt-circ{background:rgba(24,4,14,.82)}
+
+/* B&W */
+#ticket.bw .tkt-top{background:#ffffff!important}
+#ticket.bw .tkt-bot,#ticket.bw .tkt-tear{background:#f0f0f0!important}
+#ticket.bw .tkt-circ{background:#f0f0f0!important}
+#ticket.bw .tkt-iata,#ticket.bw .tkt-alname,#ticket.bw .tkt-mv,
+#ticket.bw .tkt-pname,#ticket.bw .tkt-dv,#ticket.bw .tkt-badge{color:#111!important}
+#ticket.bw .tkt-cname,#ticket.bw .tkt-alsub,#ticket.bw .tkt-dur,
+#ticket.bw .tkt-stopstr,#ticket.bw .tkt-ml,#ticket.bw .tkt-di .dl,
+#ticket.bw .tkt-di .dv,#ticket.bw .bc-text{color:#555!important}
+#ticket.bw .tkt-badge{background:rgba(0,0,0,.07);border-color:rgba(0,0,0,.22)}
+#ticket.bw .tkt-bar{background:rgba(0,0,0,.28)}
+#ticket.bw .al-logo-box{background:rgba(0,0,0,.06);border-color:rgba(0,0,0,.14)}
+#ticket.bw .tkt-pico{color:#333}
+#ticket.bw .tkt-dash{border-color:rgba(0,0,0,.14)}
+#ticket.bw .bc-bar{background:rgba(0,0,0,.6)}
+#ticket.bw .qr-box{border:1px solid #ccc}
+
+.notif{position:fixed;bottom:26px;right:26px;background:var(--mint);color:var(--navy);
+  padding:10px 18px;border-radius:9px;font-weight:700;font-size:13px;
+  opacity:0;transform:translateY(12px);transition:all .3s;z-index:999}
+.notif.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="logo">Sky<span>Forge</span></div>
+    <div class="logo-sub">Boarding Pass Studio</div>
+  </div>
+  <div class="badge">✦ INDIA + INTL · PDF · SVG · B&amp;W</div>
+</header>
+
+<div class="layout">
+  <!-- PANEL -->
+  <div class="panel">
+    <div class="ptitle">✦ Configure Ticket</div>
+
+    <div class="slabel">Airline</div>
+    <div class="al-tabs">
+      <button class="al-tab active" id="tab-india" onclick="switchTab('india')">🇮🇳 Indian</button>
+      <button class="al-tab" id="tab-intl" onclick="switchTab('intl')">🌍 International</button>
+    </div>
+    <div class="al-grid" id="alGrid"></div>
+
+    <div class="slabel">Route</div>
+    <div class="row2">
+      <div class="field"><label>From (IATA)</label>
+        <input type="text" id="fromCode" maxlength="3" value="DEL" style="text-transform:uppercase;font-family:var(--mono);font-size:16px;font-weight:600;letter-spacing:2px"></div>
+      <div class="field"><label>To (IATA)</label>
+        <input type="text" id="toCode" maxlength="3" value="BOM" style="text-transform:uppercase;font-family:var(--mono);font-size:16px;font-weight:600;letter-spacing:2px"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Departure City</label><input type="text" id="fromCity" value="New Delhi"></div>
+      <div class="field"><label>Arrival City</label><input type="text" id="toCity" value="Mumbai"></div>
+    </div>
+
+    <div class="slabel">Flight Details</div>
+    <div class="row2">
+      <div class="field"><label>Date</label><input type="date" id="flightDate"></div>
+      <div class="field"><label>Departure</label><input type="time" id="deptTime" value="07:30"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Arrival</label><input type="time" id="arrTime" value="09:45"></div>
+      <div class="field"><label>Duration</label><input type="text" id="duration" value="2h 15m"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Flight No.</label><input type="text" id="flightNo" value="6E 211" style="font-family:var(--mono)"></div>
+      <div class="field"><label>Class</label>
+        <select id="flightClass">
+          <option>Economy</option><option>Premium Economy</option>
+          <option>Business</option><option>First Class</option>
+        </select></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Stops</label>
+        <select id="stops">
+          <option value="NON-STOP">Non-Stop</option>
+          <option value="1 STOP">1 Stop</option>
+          <option value="2 STOPS">2 Stops</option>
+        </select></div>
+      <div class="field"><label>Terminal</label><input type="text" id="terminal" value="T3" style="font-family:var(--mono)"></div>
+    </div>
+
+    <div class="slabel">Passenger</div>
+    <div class="field"><label>Full Name</label>
+      <input type="text" id="passengerName" value="RAHUL SHARMA" style="font-family:var(--mono);text-transform:uppercase"></div>
+    <div class="row2">
+      <div class="field"><label>Seat</label><input type="text" id="seat" value="12A" style="font-family:var(--mono)"></div>
+      <div class="field"><label>Gate</label><input type="text" id="gate" value="D14" style="font-family:var(--mono)"></div>
+    </div>
+    <div class="field"><label>Booking Reference</label>
+      <input type="text" id="bookRef" value="IND6E2024" style="font-family:var(--mono);text-transform:uppercase"></div>
+
+    <div class="slabel">Override Color Theme</div>
+    <div class="cpick" id="colorPick"></div>
+
+    <label class="bw-row">
+      <input type="checkbox" id="bwToggle">
+      <div class="bw-track"></div>
+      <span class="bw-lbl">Black &amp; White mode</span>
+    </label>
+
+    <button class="btn-gen" onclick="render()">⚡ Update Ticket</button>
+    <div class="dl-row">
+      <button class="btn-dl btn-svg" onclick="dlSVG()">⬇ Save SVG</button>
+      <button class="btn-dl btn-pdf" onclick="dlPDF()">📄 Save PDF</button>
+    </div>
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="preview-area">
+    <div class="preview-lbl">✦ Live Preview</div>
+    <div class="ticket-wrap">
+      <div id="ticket" class="th-indigo">
+        <div class="tkt-top">
+          <div class="tkt-hdr">
+            <div class="tkt-hdr-l">
+              <div class="al-logo-box" id="tLogo"></div>
+              <div class="tkt-alinfo">
+                <div class="tkt-alname" id="tAlName">IndiGo</div>
+                <div class="tkt-alsub" id="tFlightNo">6E 211</div>
+              </div>
+            </div>
+            <div class="tkt-badge" id="tClass">ECONOMY</div>
+          </div>
+          <div class="tkt-route">
+            <div class="tkt-city">
+              <div class="tkt-iata" id="tFrom">DEL</div>
+              <div class="tkt-cname" id="tFromCity">New Delhi</div>
+            </div>
+            <div class="tkt-path">
+              <div class="tkt-dur" id="tDur">2h 15m</div>
+              <div class="tkt-ln">
+                <div class="tkt-bar"></div>
+                <div class="tkt-pico">✈</div>
+                <div class="tkt-bar"></div>
+              </div>
+              <div class="tkt-stopstr" id="tStops">NON-STOP</div>
+            </div>
+            <div class="tkt-city">
+              <div class="tkt-iata" id="tTo">BOM</div>
+              <div class="tkt-cname" id="tToCity">Mumbai</div>
+            </div>
+          </div>
+          <div class="tkt-meta">
+            <div><div class="tkt-ml">Date</div><div class="tkt-mv" id="tDate">--</div></div>
+            <div><div class="tkt-ml">Departs</div><div class="tkt-mv" id="tDept">07:30</div></div>
+            <div><div class="tkt-ml">Arrives</div><div class="tkt-mv" id="tArr">09:45</div></div>
+            <div><div class="tkt-ml">Terminal</div><div class="tkt-mv" id="tTerminal">T3</div></div>
+          </div>
+        </div>
+        <div class="tkt-tear">
+          <div class="tkt-circ"></div>
+          <div class="tkt-dash"></div>
+          <div class="tkt-circ"></div>
+        </div>
+        <div class="tkt-bot">
+          <div style="flex:1">
+            <div class="tkt-pname" id="tName">RAHUL SHARMA</div>
+            <div class="tkt-drow">
+              <div class="tkt-di"><div class="dl">Seat</div><div class="dv" id="tSeat">12A</div></div>
+              <div class="tkt-di"><div class="dl">Gate</div><div class="dv" id="tGate">D14</div></div>
+              <div class="tkt-di"><div class="dl">Booking</div><div class="dv" id="tBook">IND6E2024</div></div>
+              <div class="tkt-di"><div class="dl">Boarding</div><div class="dv" id="tBoarding">06:55</div></div>
+            </div>
+          </div>
+          <div class="tkt-qra">
+            <div class="bc-row" id="tBcRow"></div>
+            <div class="qr-box"><div class="qr-inner" id="tQR"></div></div>
+            <div class="bc-text" id="tBcTxt">IND6E2024</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="notif" id="notif"></div>
+
+<script>
+// ── AIRLINE SVG LOGOS ─────────────────────────────────────────────────────────
+const LOGOS = {
+  indigo:`<svg viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg">
+    <rect width="80" height="50" fill="#1c3fa8" rx="4"/>
+    <text x="40" y="30" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="15" font-weight="900" fill="#ffffff" letter-spacing="-0.5">IndiGo</text>
+    <circle cx="10" cy="25" r="7" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+    <circle cx="10" cy="25" r="3.5" fill="rgba(255,255,255,0.5)"/>
+    <path d="M5 38 Q10 34 15 38" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" fill="none"/>
+  </svg>`,
+
+  airindia:`<svg viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg">
+    <rect width="80" height="50" fill="#c0152a" rx="4"/>
+    <text x="40" y="13" text-anchor="middle" font-family="Georgia,Times,serif" font-size="8" fill="#ffd700" font-weight="bold" letter-spacing="0.5">AIR INDIA</text>
+    <!-- Flying Swan (Hamsa) simplified -->
+    <ellipse cx="40" cy="28" rx="14" ry="5" fill="none" stroke="#ffd700" stroke-width="1.5"/>
+    <path d="M30 28 Q35 20 40 23 Q45 20 50 28" fill="#ffd700" fill-opacity="0.8"/>
+    <line x1="40" y1="23" x2="40" y2="38" stroke="#ffd700" stroke-width="1.5"/>
+    <path d="M35 38 Q40 40 45 38" stroke="#ffd700" stroke-width="1.2" fill="none"/>
+    <!-- Chakra hint -->
+    <circle cx="40" cy="44" r="2.5" fill="none" stroke="#ffd700" stroke-width="1"/>
+  </svg>`,
+
+  spicejet:`<svg viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg">
+    <rect width="80" height="50" fill="#f44612" rx="4"/>
+    <text x="40" y="19" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="11" font-weight="900" fill="#ffffff" letter-spacing="-0.3">SpiceJet</text>
+    <!-- Chilli logo hint -->
+    <path d="M22 28 Q28 22 34 26 Q36 24 37 26 Q33 28 28 33 Q24 35 22 28Z" fill="#ffcc00"/>
+    <path d="M37 26 Q40 20 43 22" stroke="#ffcc00" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <!-- Wing lines -->
+    <path d="M40 34 Q52 30 60 34" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M44 38 Q54 35 62 38" stroke="rgba(255,255,255,0.25)" stroke-width="1" fill="none" stroke-linecap="round"/>
+  </svg>`,
+
+  akasa:`<svg viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg">
+    <rect width="80" height="50" fill="#ff9900" rx="4"/>
+    <text x="40" y="32" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="15" font-weight="900" fill="#1a0038" letter-spacing="-0.5">AKASA</text>
+    <!-- Rising sun / wing shape -->
+    <path d="M18 18 Q25 10 32 14 Q36 11 40 14 Q44 11 48 14 Q55 10 62 18 L57 18 Q50 14 44 17 Q40 15 36 17 Q30 14 23 18Z" fill="#1a0038" fill-opacity="0.35"/>
+  </svg>`,
+
+  airindiaexpress:`<svg viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg">
+    <rect width="80" height="50" fill="#003399" rx="4"/>
+    <rect x="0" y="35" width="80" height="15" fill="#cc0000" rx="0"/>
+    <path d="M0 35 Q40 30 80 35" fill="#cc0000"/>
+    <text x="40" y="16" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" font-weight="700" fill="#ffffff" letter-spacing="0.3">AIR INDIA</text>
+    <text x="40" y="27" text-anchor="middle" font-family="Arial,sans-serif" font-size="6.5" font-weight="700" fill="#ffd700" letter-spacing="1">EXPRESS</text>
+    <text x="40" y="44" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="7" fill="#ffffff" letter-spacing="1">IX</text>
+  </svg>`,
+
+  starair:`<svg viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg">
+    <rect width="80" height="50" fill="#002266" rx="4"/>
+    <polygon points="40,6 42.9,15.5 52.9,15.5 44.9,21.3 47.8,30.8 40,25 32.2,30.8 35.1,21.3 27.1,15.5 37.1,15.5" fill="#ffd700"/>
+    <text x="40" y="43" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" font-weight="700" fill="#ffffff" letter-spacing="1.5">STAR AIR</text>
+  </svg>`,
+
+  american:`<svg viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg">
+    <rect width="80" height="50" fill="#00205b" rx="4"/>
+    <!-- AA eagle wings -->
+    <path d="M15 28 Q25 16 40 20 Q55 16 65 28 L58 26 Q45 20 40 22 Q35 20 22 26Z" fill="#c8102e"/>
+    <path d="M40 20 L40 34" stroke="#c8102e" stroke-width="2"/>
+    <path d="M33 34 L47 34" stroke="#c8102e" stroke-width="2"/>
+    <text x="40" y="46" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="6" fill="#ffffff" letter-spacing="0.5">AMERICAN</text>
+  </svg>`,
+
+  emirates:`<svg viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg">
+    <rect width="80" height="50" fill="#c60c30" rx="4"/>
+    <!-- Arabic calligraphy hint + wings -->
+    <text x="40" y="16" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" fill="#d4af37" font-weight="bold" letter-spacing="2">إمارات</text>
+    <path d="M12 26 Q25 18 40 22 Q55 18 68 26" stroke="#d4af37" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M18 30 Q29 23 40 26 Q51 23 62 30" stroke="rgba(255,255,255,0.5)" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <text x="40" y="44" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" fill="#d4af37" letter-spacing="1.5" font-weight="bold">EMIRATES</text>
+  </svg>`,
+
+  british:`<svg viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg">
+    <rect width="80" height="50" fill="#075aaa" rx="4"/>
+    <!-- Union Jack simplified -->
+    <line x1="0" y1="0" x2="80" y2="50" stroke="#cf142b" stroke-width="5" opacity=".55"/>
+    <line x1="80" y1="0" x2="0" y2="50" stroke="#cf142b" stroke-width="5" opacity=".55"/>
+    <rect x="0" y="20" width="80" height="10" fill="#cf142b"/>
+    <rect x="35" y="0" width="10" height="50" fill="#cf142b"/>
+    <!-- Speedmarque hint -->
+    <path d="M52 10 Q62 14 68 22 Q62 20 52 22 Z" fill="#d4af37"/>
+    <text x="40" y="46" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" fill="#ffffff" letter-spacing=".8">BRITISH AIRWAYS</text>
+  </svg>`,
+
+  singapore:`<svg viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg">
+    <rect width="80" height="50" fill="#0e1b3f" rx="4"/>
+    <!-- Gold kris dagger -->
+    <path d="M40 5 L43 16 L50 16 L44 22 L47 32 L40 26 L33 32 L36 22 L30 16 L37 16 Z" fill="#c8a951"/>
+    <text x="40" y="42" text-anchor="middle" font-family="Arial,sans-serif" font-size="5.5" fill="#c8a951" letter-spacing=".5">SINGAPORE AIRLINES</text>
+  </svg>`,
+
+  lufthansa:`<svg viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg">
+    <rect width="80" height="50" fill="#05164d" rx="4"/>
+    <!-- Yellow circle with crane -->
+    <circle cx="40" cy="22" r="14" fill="#ffcc00"/>
+    <circle cx="40" cy="22" r="12" fill="#05164d"/>
+    <!-- Crane (Kranich) simplified -->
+    <path d="M32 22 Q36 15 40 18 Q44 15 48 22 L44 21 Q40 23 36 21 Z" fill="#ffcc00"/>
+    <path d="M40 18 L40 28" stroke="#ffcc00" stroke-width="1.5"/>
+    <path d="M37 28 Q40 30 43 28" stroke="#ffcc00" stroke-width="1.2" fill="none"/>
+    <text x="40" y="44" text-anchor="middle" font-family="Arial,sans-serif" font-size="6.5" fill="#ffcc00" letter-spacing=".5">LUFTHANSA</text>
+  </svg>`,
+
+  qatar:`<svg viewBox="0 0 80 50" xmlns="http://www.w3.org/2000/svg">
+    <rect width="80" height="50" fill="#5c0035" rx="4"/>
+    <!-- Oryx silhouette -->
+    <path d="M35 10 Q38 6 42 8 Q46 6 48 10 Q50 15 48 20 L42 26 L36 20 Q34 15 35 10Z" fill="#8b1a5a" stroke="#d4af37" stroke-width=".8"/>
+    <path d="M39 8 L38 4 M43 8 L44 4" stroke="#d4af37" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M42 26 L42 34" stroke="#d4af37" stroke-width="1.2"/>
+    <path d="M38 34 Q42 36 46 34" stroke="#d4af37" stroke-width="1" fill="none"/>
+    <text x="40" y="46" text-anchor="middle" font-family="Georgia,serif" font-size="8" fill="#d4af37" letter-spacing=".8" font-weight="bold">QATAR</text>
+  </svg>`
+};
+
+const INDIA = [
+  {id:"indigo",          name:"IndiGo",           code:"6E", th:"th-indigo"},
+  {id:"airindia",        name:"Air India",         code:"AI", th:"th-airindia"},
+  {id:"spicejet",        name:"SpiceJet",          code:"SG", th:"th-spicejet"},
+  {id:"akasa",           name:"Akasa Air",         code:"QP", th:"th-akasa"},
+  {id:"airindiaexpress", name:"Air India Express", code:"IX", th:"th-airindiaexpress"},
+  {id:"starair",         name:"Star Air",          code:"S5", th:"th-starair"},
+];
+const INTL = [
+  {id:"american",  name:"American Airlines",  code:"AA", th:"th-american"},
+  {id:"emirates",  name:"Emirates",           code:"EK", th:"th-emirates"},
+  {id:"british",   name:"British Airways",    code:"BA", th:"th-british"},
+  {id:"singapore", name:"Singapore Airlines", code:"SQ", th:"th-singapore"},
+  {id:"lufthansa", name:"Lufthansa",          code:"LH", th:"th-lufthansa"},
+  {id:"qatar",     name:"Qatar Airways",      code:"QR", th:"th-qatar"},
+];
+const OVERRIDE_THEMES = [
+  {id:"th-ocean",    c:"#1a6bcc"},{id:"th-sunset",   c:"#c0392b"},
+  {id:"th-midnight", c:"#1a1a3e"},{id:"th-forest",   c:"#1a5c3a"},
+  {id:"th-gold",     c:"#c07a00"},{id:"th-rose",     c:"#b02060"},
+];
+
+let curTab = "india";
+let selAl = INDIA[0];
+let overrideTheme = null;
+
+// ── GRID ──────────────────────────────────────────────────────────────────────
+function switchTab(t) {
+  curTab = t;
+  document.querySelectorAll(".al-tab").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + t).classList.add("active");
+  buildGrid();
+}
+function buildGrid() {
+  const list = curTab === "india" ? INDIA : INTL;
+  const grid = document.getElementById("alGrid");
+  grid.innerHTML = "";
+  list.forEach(al => {
+    const btn = document.createElement("div");
+    btn.className = "al-btn" + (al.id === selAl.id ? " active" : "");
+    btn.innerHTML = (LOGOS[al.id] || `<svg viewBox="0 0 80 50"><rect width="80" height="50" fill="#333" rx="4"/><text x="40" y="30" text-anchor="middle" fill="white" font-size="14">${al.code}</text></svg>`) +
+      `<span class="al-code">${al.code}</span>`;
+    btn.title = al.name;
+    btn.onclick = () => {
+      selAl = al;
+      overrideTheme = null;
+      document.querySelectorAll(".al-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".cdot").forEach(d => d.classList.remove("active"));
+      const parts = document.getElementById("flightNo").value.split(" ");
+      document.getElementById("flightNo").value = al.code + " " + (parts[1] || "100");
+      render();
+    };
+    grid.appendChild(btn);
+  });
+}
+function buildColorPicker() {
+  const cp = document.getElementById("colorPick");
+  OVERRIDE_THEMES.forEach(t => {
+    const d = document.createElement("div");
+    d.className = "cdot";
+    d.style.background = t.c;
+    d.title = t.id.replace("th-","");
+    d.onclick = () => {
+      document.querySelectorAll(".cdot").forEach(x => x.classList.remove("active"));
+      d.classList.add("active");
+      overrideTheme = t.id;
+      render();
+    };
+    cp.appendChild(d);
+  });
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function seed(ref) {
+  let s = 0;
+  for (const c of ref) s += c.charCodeAt(0);
+  return () => { s = (s * 1664525 + 1013904223) & 0xffffffff; return (s >>> 0) / 4294967296; };
+}
+function makeQR(ref) {
+  const el = document.getElementById("tQR");
+  el.innerHTML = "";
+  const r = seed(ref);
+  const fx = new Set([0,1,2,3,4,5,6,7,14,21,28,35,42,13,20,27,34,41,48,8,9,10,11,12,43,44,45,46,47]);
+  for (let i = 0; i < 49; i++) {
+    const c = document.createElement("div");
+    c.className = "qr-cell";
+    c.style.background = (fx.has(i) || r() > 0.5) ? "#0a1628" : "#fff";
+    el.appendChild(c);
+  }
+}
+function makeBarcode(ref) {
+  const row = document.getElementById("tBcRow");
+  row.innerHTML = "";
+  const r = seed(ref + "bc");
+  for (let i = 0; i < 34; i++) {
+    const b = document.createElement("div");
+    b.className = "bc-bar";
+    b.style.width = (r() > 0.6 ? 4 : r() > 0.5 ? 3 : 2) + "px";
+    b.style.height = (18 + Math.floor(r() * 22)) + "px";
+    row.appendChild(b);
+  }
+}
+function fmtDate(d) {
+  if (!d) return "-- --- ----";
+  const dt = new Date(d + "T00:00:00");
+  return dt.getDate().toString().padStart(2,"0") + " " +
+    ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"][dt.getMonth()] +
+    " " + dt.getFullYear();
+}
+function boarding(t) {
+  if (!t) return "--:--";
+  let [h, m] = t.split(":").map(Number);
+  m -= 35; if (m < 0) { m += 60; h--; } if (h < 0) h += 24;
+  return h.toString().padStart(2,"0") + ":" + m.toString().padStart(2,"0");
+}
+function getThemeClass() { return overrideTheme || selAl.th; }
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function render() {
+  const al = selAl;
+  const ticket = document.getElementById("ticket");
+  const all = [...INDIA, ...INTL].map(a => a.th).concat(OVERRIDE_THEMES.map(t => t.id));
+  all.forEach(c => ticket.classList.remove(c));
+  ticket.classList.add(getThemeClass());
+  ticket.classList.toggle("bw", document.getElementById("bwToggle").checked);
+
+  document.getElementById("tLogo").innerHTML = LOGOS[al.id] || "";
+  const from = (document.getElementById("fromCode").value || "DEL").toUpperCase().slice(0,3);
+  const to   = (document.getElementById("toCode").value   || "BOM").toUpperCase().slice(0,3);
+  const ref  = (document.getElementById("bookRef").value  || "XXXXXX").toUpperCase();
+
+  document.getElementById("tAlName").textContent   = al.name;
+  document.getElementById("tFlightNo").textContent  = document.getElementById("flightNo").value;
+  document.getElementById("tClass").textContent     = document.getElementById("flightClass").value.toUpperCase();
+  document.getElementById("tFrom").textContent      = from;
+  document.getElementById("tFromCity").textContent  = document.getElementById("fromCity").value;
+  document.getElementById("tTo").textContent        = to;
+  document.getElementById("tToCity").textContent    = document.getElementById("toCity").value;
+  document.getElementById("tDur").textContent       = document.getElementById("duration").value;
+  document.getElementById("tStops").textContent     = document.getElementById("stops").value;
+  document.getElementById("tDate").textContent      = fmtDate(document.getElementById("flightDate").value);
+  document.getElementById("tDept").textContent      = document.getElementById("deptTime").value || "--:--";
+  document.getElementById("tArr").textContent       = document.getElementById("arrTime").value  || "--:--";
+  document.getElementById("tTerminal").textContent  = document.getElementById("terminal").value || "T1";
+  document.getElementById("tName").textContent      = (document.getElementById("passengerName").value || "PASSENGER").toUpperCase();
+  document.getElementById("tSeat").textContent      = document.getElementById("seat").value;
+  document.getElementById("tGate").textContent      = document.getElementById("gate").value;
+  document.getElementById("tBook").textContent      = ref;
+  document.getElementById("tBoarding").textContent  = boarding(document.getElementById("deptTime").value);
+  document.getElementById("tBcTxt").textContent     = ref + " " + from + "→" + to;
+
+  makeQR(ref); makeBarcode(ref);
+}
+
+// ── SVG BUILD ────────────────────────────────────────────────────────────────
+const BG_MAP = {
+  "th-indigo":         ["#1a2f5a","#4154bc","rgba(18,28,75,0.72)"],
+  "th-airindia":       ["#5a0000","#c62828","rgba(40,0,0,0.78)"],
+  "th-spicejet":       ["#6b1400","#f4511e","rgba(50,12,0,0.76)"],
+  "th-akasa":          ["#140030","#8b2be2","rgba(16,0,40,0.78)"],
+  "th-airindiaexpress":["#002560","#c0392b","rgba(0,15,50,0.78)"],
+  "th-starair":        ["#001535","#003fa0","rgba(0,8,32,0.78)"],
+  "th-american":       ["#0a1635","#1e50a0","rgba(8,14,50,0.72)"],
+  "th-emirates":       ["#160000","#c0392b","rgba(16,0,0,0.82)"],
+  "th-british":        ["#00092a","#cf142b","rgba(0,4,28,0.82)"],
+  "th-singapore":      ["#160014","#9c0065","rgba(18,0,16,0.82)"],
+  "th-lufthansa":      ["#000a26","#061d7a","rgba(0,6,22,0.82)"],
+  "th-qatar":          ["#320020","#8b1a55","rgba(28,0,18,0.82)"],
+  "th-ocean":          ["#0f2040","#1a4a8a","rgba(8,16,50,0.75)"],
+  "th-sunset":         ["#2d1b4e","#c0392b","rgba(35,8,24,0.78)"],
+  "th-midnight":       ["#0a0a1a","#1a1a3e","rgba(4,4,18,0.88)"],
+  "th-forest":         ["#0d2b1f","#1a5c3a","rgba(4,18,10,0.82)"],
+  "th-gold":           ["#2a1800","#c07a00","rgba(20,10,0,0.82)"],
+  "th-rose":           ["#2d0a1a","#b02060","rgba(24,4,14,0.82)"],
+};
+
+function buildSVG(bw) {
+  const al = selAl;
+  const from     = (document.getElementById("fromCode").value || "DEL").toUpperCase().slice(0,3);
+  const to       = (document.getElementById("toCode").value   || "BOM").toUpperCase().slice(0,3);
+  const fromCity = document.getElementById("fromCity").value || "";
+  const toCity   = document.getElementById("toCity").value   || "";
+  const dur      = document.getElementById("duration").value || "—";
+  const stops    = document.getElementById("stops").value;
+  const flightNo = document.getElementById("flightNo").value;
+  const cls      = document.getElementById("flightClass").value.toUpperCase();
+  const dateStr  = fmtDate(document.getElementById("flightDate").value);
+  const dept     = document.getElementById("deptTime").value || "--:--";
+  const arr      = document.getElementById("arrTime").value  || "--:--";
+  const terminal = document.getElementById("terminal").value || "T1";
+  const pname    = (document.getElementById("passengerName").value || "PASSENGER").toUpperCase();
+  const seat     = document.getElementById("seat").value;
+  const gate     = document.getElementById("gate").value;
+  const ref      = (document.getElementById("bookRef").value || "XXXXXX").toUpperCase();
+  const board    = boarding(dept);
+
+  const W=900, H=370, tearY=240;
+  let g1,g2,botC,txtC,mutC,dashC,tearFill,qrDark;
+  if (bw) {
+    g1="#fff";g2="#fff";botC="#f2f2f2";txtC="#111";mutC="#555";dashC="rgba(0,0,0,0.15)";tearFill="#eee";qrDark="#111";
+  } else {
+    const th = getThemeClass();
+    const m = BG_MAP[th] || BG_MAP["th-indigo"];
+    g1=m[0];g2=m[1];botC=m[2];
+    txtC="rgba(255,255,255,0.95)";mutC="rgba(255,255,255,0.42)";dashC="rgba(255,255,255,0.15)";tearFill=m[2];qrDark="#0a1628";
+  }
+
+  // QR
+  const r = seed(ref);
+  const fx = new Set([0,1,2,3,4,5,6,7,14,21,28,35,42,13,20,27,34,41,48,8,9,10,11,12,43,44,45,46,47]);
+  const qX=W-192,qY=tearY+10,qS=86,cs=(qS-8)/7;
+  let qrSvg=`<rect x="${qX}" y="${qY}" width="${qS}" height="${qS}" rx="6" fill="${bw?"#fff":"white"}" stroke="${bw?"#ccc":"none"}" stroke-width="1"/>`;
+  for (let row=0;row<7;row++) for (let col=0;col<7;col++) {
+    const i=row*7+col;
+    if (fx.has(i)||r()>0.5) qrSvg+=`<rect x="${qX+4+col*cs}" y="${qY+4+row*cs}" width="${cs-.5}" height="${cs-.5}" fill="${qrDark}"/>`;
+  }
+
+  // Barcode
+  const r2=seed(ref+"bc");
+  let bsvg=""; let bx=qX-115;
+  for (let i=0;i<34;i++){
+    const bw2=r2()>0.6?4:r2()>0.5?3:2;
+    const bh=18+Math.floor(r2()*22);
+    bsvg+=`<rect x="${bx}" y="${tearY+10+40-bh}" width="${bw2}" height="${bh}" fill="${bw?"rgba(0,0,0,0.65)":"rgba(255,255,255,0.62)"}" rx="1"/>`;
+    bx+=bw2+2;
+  }
+
+  const logoEncoded = encodeURIComponent(LOGOS[al.id]||"");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+<defs>
+  <linearGradient id="G" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="${g1}"/>
+    <stop offset="100%" stop-color="${g2}"/>
+  </linearGradient>
+  <clipPath id="CP"><rect width="${W}" height="${H}" rx="18"/></clipPath>
+</defs>
+<g clip-path="url(#CP)">
+  <rect width="${W}" height="${tearY}" fill="${bw?"#ffffff":"url(#G)"}"/>
+  <rect y="${tearY}" width="${W}" height="${H-tearY}" fill="${botC}"/>
+  ${!bw?`<circle cx="${W-80}" cy="-50" r="180" fill="white" fill-opacity=".03"/>`:``}
+  <line x1="28" y1="${tearY}" x2="${W-28}" y2="${tearY}" stroke="${dashC}" stroke-width="1.5" stroke-dasharray="10 7"/>
+  <circle cx="0"  cy="${tearY}" r="18" fill="${tearFill}"/>
+  <circle cx="${W}" cy="${tearY}" r="18" fill="${tearFill}"/>
+
+  <rect x="36" y="24" width="56" height="36" rx="6" fill="${bw?"rgba(0,0,0,0.06)":"rgba(255,255,255,0.12)"}" stroke="${bw?"rgba(0,0,0,0.14)":"rgba(255,255,255,0.15)"}" stroke-width="1"/>
+  <image href="data:image/svg+xml;charset=utf-8,${logoEncoded}" x="38" y="26" width="52" height="32"/>
+
+  <text x="106" y="44" font-family="DM Sans,Arial,sans-serif" font-size="18" font-weight="700" fill="${txtC}">${al.name}</text>
+  <text x="107" y="60" font-family="DM Mono,monospace" font-size="12" fill="${mutC}">${flightNo}</text>
+
+  <rect x="${W-152}" y="26" width="116" height="24" rx="12" fill="${bw?"rgba(0,0,0,0.07)":"rgba(255,255,255,0.1)"}" stroke="${bw?"rgba(0,0,0,0.18)":"rgba(255,255,255,0.2)"}" stroke-width=".8"/>
+  <text x="${W-94}" y="43" font-family="DM Mono,monospace" font-size="10" fill="${bw?"#333":mutC}" text-anchor="middle" letter-spacing="1">${cls}</text>
+
+  <text x="36"  y="158" font-family="Bebas Neue,Impact,Arial Black,sans-serif" font-size="76" fill="${txtC}" letter-spacing="3">${from}</text>
+  <text x="38"  y="176" font-family="DM Sans,Arial,sans-serif" font-size="13" fill="${mutC}">${fromCity}</text>
+  <text x="${W-36}" y="158" font-family="Bebas Neue,Impact,Arial Black,sans-serif" font-size="76" fill="${txtC}" letter-spacing="3" text-anchor="end">${to}</text>
+  <text x="${W-38}" y="176" font-family="DM Sans,Arial,sans-serif" font-size="13" fill="${mutC}" text-anchor="end">${toCity}</text>
+
+  <line x1="185" y1="124" x2="${W/2-28}" y2="124" stroke="${bw?"rgba(0,0,0,0.22)":"rgba(255,255,255,0.24)"}" stroke-width="1"/>
+  <text x="${W/2}" y="130" font-size="20" text-anchor="middle" fill="${bw?"#333":txtC}">✈</text>
+  <line x1="${W/2+28}" y1="124" x2="${W-185}" y2="124" stroke="${bw?"rgba(0,0,0,0.22)":"rgba(255,255,255,0.24)"}" stroke-width="1"/>
+  <text x="${W/2}" y="108" font-family="DM Mono,monospace" font-size="11" fill="${mutC}" text-anchor="middle">${dur}</text>
+  <text x="${W/2}" y="148" font-family="DM Mono,monospace" font-size="10" fill="${bw?"#aaa":"rgba(255,255,255,0.3)"}" text-anchor="middle">${stops}</text>
+
+  <text x="36"  y="206" font-family="DM Mono,monospace" font-size="9" fill="${mutC}" letter-spacing="1">DATE</text>
+  <text x="36"  y="224" font-family="DM Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="${txtC}">${dateStr}</text>
+  <text x="238" y="206" font-family="DM Mono,monospace" font-size="9" fill="${mutC}" letter-spacing="1">DEPARTS</text>
+  <text x="238" y="224" font-family="DM Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="${txtC}">${dept}</text>
+  <text x="376" y="206" font-family="DM Mono,monospace" font-size="9" fill="${mutC}" letter-spacing="1">ARRIVES</text>
+  <text x="376" y="224" font-family="DM Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="${txtC}">${arr}</text>
+  <text x="516" y="206" font-family="DM Mono,monospace" font-size="9" fill="${mutC}" letter-spacing="1">TERMINAL</text>
+  <text x="516" y="224" font-family="DM Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="${txtC}">${terminal}</text>
+
+  <text x="36" y="${tearY+34}" font-family="DM Sans,Arial,sans-serif" font-size="20" font-weight="700" fill="${txtC}">${pname}</text>
+  <text x="36"  y="${tearY+56}" font-family="DM Mono,monospace" font-size="9" fill="${mutC}" letter-spacing="1">SEAT</text>
+  <text x="36"  y="${tearY+72}" font-family="DM Sans,Arial,sans-serif" font-size="14" font-weight="500" fill="${txtC}">${seat}</text>
+  <text x="146" y="${tearY+56}" font-family="DM Mono,monospace" font-size="9" fill="${mutC}" letter-spacing="1">GATE</text>
+  <text x="146" y="${tearY+72}" font-family="DM Sans,Arial,sans-serif" font-size="14" font-weight="500" fill="${txtC}">${gate}</text>
+  <text x="248" y="${tearY+56}" font-family="DM Mono,monospace" font-size="9" fill="${mutC}" letter-spacing="1">BOOKING REF</text>
+  <text x="248" y="${tearY+72}" font-family="DM Sans,Arial,sans-serif" font-size="14" font-weight="500" fill="${txtC}">${ref}</text>
+  <text x="410" y="${tearY+56}" font-family="DM Mono,monospace" font-size="9" fill="${mutC}" letter-spacing="1">BOARDING</text>
+  <text x="410" y="${tearY+72}" font-family="DM Sans,Arial,sans-serif" font-size="14" font-weight="500" fill="${txtC}">${board}</text>
+  ${bsvg}${qrSvg}
+  <text x="${qX+qS/2}" y="${tearY+106}" font-family="DM Mono,monospace" font-size="8" fill="${bw?"#aaa":mutC}" text-anchor="middle" letter-spacing="1">${ref} · ${from}→${to}</text>
+</g>
+</svg>`;
+}
+
+function dlSVG() {
+  const bw = document.getElementById("bwToggle").checked;
+  const svg = buildSVG(bw);
+  const pname = (document.getElementById("passengerName").value||"ticket").replace(/\s+/g,"_");
+  const from = (document.getElementById("fromCode").value||"DEL").toUpperCase();
+  const to   = (document.getElementById("toCode").value||"BOM").toUpperCase();
+  const blob = new Blob([svg],{type:"image/svg+xml;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href=url; a.download=`BoardingPass_${pname}_${from}-${to}.svg`;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},800);
+  toast("✓ SVG downloaded!");
+}
+
+function dlPDF() {
+  const bw = document.getElementById("bwToggle").checked;
+  const svg = buildSVG(bw);
+  const pname = (document.getElementById("passengerName").value||"Ticket").replace(/\s+/g,"_");
+  const from = (document.getElementById("fromCode").value||"DEL").toUpperCase();
+  const to   = (document.getElementById("toCode").value||"BOM").toUpperCase();
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Boarding Pass — ${pname} ${from}-${to}</title>
+<style>*{margin:0;padding:0;box-sizing:border-box}@page{size:900px 370px;margin:0}
+body{width:900px;height:370px;background:${bw?"#fff":"#0a1628"};display:flex;align-items:center;justify-content:center}
+.w{width:900px;height:370px;border-radius:18px;overflow:hidden}</style></head>
+<body><div class="w">${svg}</div>
+<script>window.onload=function(){window.print();setTimeout(()=>window.close(),900)}<\/script>
+</body></html>`;
+  const blob = new Blob([html],{type:"text/html"});
+  const url = URL.createObjectURL(blob);
+  const w = window.open(url,"_blank","width=960,height=460");
+  if (!w) { dlSVG(); toast("Popup blocked — SVG downloaded instead"); return; }
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+  toast("📄 Print dialog → Save as PDF");
+}
+
+function toast(msg) {
+  const el = document.getElementById("notif");
+  el.textContent = msg; el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"),3000);
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+document.querySelectorAll("input,select").forEach(el=>{
+  el.addEventListener("input",render);
+  el.addEventListener("change",render);
+});
+["fromCode","toCode","passengerName","bookRef"].forEach(id=>{
+  document.getElementById(id).addEventListener("input",function(){
+    const p=this.selectionStart;
+    this.value=this.value.toUpperCase();
+    this.setSelectionRange(p,p);
+  });
+});
+document.getElementById("flightDate").value = new Date().toISOString().split("T")[0];
+buildColorPicker();
+buildGrid();
+render();
+</script>
+</body>
+</html>
